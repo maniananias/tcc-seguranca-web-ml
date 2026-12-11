@@ -9,7 +9,8 @@ venv/
 .pytest_cache/
 .DS_Store
 Thumbs.db
-data/
+data/*
+!data/README.md
 datasets/
 models/
 artifacts/

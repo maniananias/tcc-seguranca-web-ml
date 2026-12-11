@@ -11,9 +11,9 @@ Esta documentação apresenta o Trabalho de Conclusão de Curso **“Análise de
 
 ## Material experimental
 
-O documento acadêmico original contém explicações metodológicas, gráficos e tabelas, mas não inclui scripts ou notebooks Python executáveis. Por isso, esta publicação não disponibiliza código-fonte, conjunto de dados ou modelos treinados.
+O documento acadêmico original contém explicações metodológicas, gráficos e tabelas, mas não inclui scripts ou notebooks Python executáveis. As métricas em `docs/RESULTADOS.md` são as registradas pelos autores no trabalho original.
 
-As métricas aqui apresentadas são as registradas pelos autores no trabalho original, e não resultados de uma nova execução.
+Em 2026 foi adicionada uma **reimplementação** do pipeline (`notebooks/` e `src/`), escrita do zero a partir da metodologia do TCC, com melhorias descritas no README. Os resultados dela são gerados em `results/` ao executar o notebook e não substituem os números do trabalho original. O conjunto de dados e os modelos treinados continuam fora do repositório.
 
 ## Autoria acadêmica
 

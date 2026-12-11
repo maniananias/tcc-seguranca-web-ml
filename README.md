@@ -1,5 +1,6 @@
 # Detecção de Ataques em Aplicações Web com Machine Learning
 
+[![Testes](https://github.com/maniananias/tcc-seguranca-web-ml/actions/workflows/tests.yml/badge.svg)](https://github.com/maniananias/tcc-seguranca-web-ml/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
 ![XGBoost](https://img.shields.io/badge/XGBoost-EB5B25)
@@ -8,7 +9,9 @@
 **Trabalho de Conclusão de Curso — Ciência da Computação · Universidade Paulista (UNIP), 2025**  
 **Título original:** *Análise de Vulnerabilidades em Aplicações Web*  
 
-Classificação de requisições HTTP como **normais** ou **maliciosas** a partir do conteúdo da requisição, comparando cinco algoritmos de aprendizado de máquina no dataset **CSIC 2010** (61.065 requisições).
+Classificação de requisições HTTP como **normais** ou **maliciosas** a partir do conteúdo da requisição, comparando algoritmos de aprendizado de máquina no dataset **CSIC 2010** (61.065 requisições).
+
+O repositório reúne **(1)** a documentação e os resultados do TCC e **(2)** uma [reimplementação reprodutível do pipeline](notebooks/01_pipeline_deteccao_ataques.ipynb), com código modular e testes automatizados.
 
 ## Em resumo
 
@@ -63,9 +66,44 @@ Detalhes em [Metodologia](docs/METODOLOGIA.md).
 
 Discussão completa e ressalvas em [Resultados](docs/RESULTADOS.md).
 
+## Reimplementação reprodutível (2026)
+
+O [notebook](notebooks/01_pipeline_deteccao_ataques.ipynb) refaz o experimento do zero, com algumas melhorias de metodologia em relação ao trabalho original:
+
+| Etapa | Como foi feito | Por quê |
+|---|---|---|
+| Decodificação | URL-decoding duplo antes de qualquer análise | Expõe payloads ofuscados (`%27%20OR%201%3D1` → `' OR 1=1`) |
+| Vazamento de alvo | Coluna `Unnamed: 0` descartada | Ela contém o rótulo em texto e inflaria os resultados |
+| Duplicatas | Removidas antes da divisão treino/teste | Requisições repetidas nos dois conjuntos tornam as métricas otimistas |
+| Representação | TF-IDF de n-gramas de caracteres (2–4) + TruncatedSVD | Captura fragmentos de ataque mesmo dentro de palavras |
+| Atributos manuais | 14 atributos: tamanhos, entropia e indicadores de SQLi, XSS, path traversal, CRLF e SSI | Sinais interpretáveis que um analista de segurança reconheceria |
+| Validação | 5 folds estratificados, pré-processamento ajustado só no treino de cada fold | Evita vazamento entre treino e validação |
+| Análise de erros | Lista de ataques não detectados (falsos negativos) | Mostra onde o modelo falha |
+
+Modelos comparados: Gradient Boosting, XGBoost, Random Forest, Logistic Regression, SVM linear e Naive Bayes.
+
+As funções de pré-processamento ficam em [`src/`](src) e são cobertas por **27 testes automatizados** (pytest), executados no GitHub Actions a cada push.
+
+> **Resultados da reimplementação:** pendentes da execução na base completa. As métricas desta seção serão publicadas em `results/` e comparadas com as do TCC.
+
+### Como executar
+
+```bash
+git clone https://github.com/maniananias/tcc-seguranca-web-ml.git
+cd tcc-seguranca-web-ml
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+# Baixe o dataset conforme data/README.md e salve em data/csic_database.csv
+pytest                      # testes das funções de pré-processamento
+jupyter notebook notebooks/01_pipeline_deteccao_ataques.ipynb
+```
+
+Na base completa, a execução leva alguns minutos em um notebook comum; o Gradient Boosting é a etapa mais lenta.
+
 ## Tecnologias
 
-Python 3.11 · pandas · NumPy · scikit-learn · XGBoost · NLTK · Matplotlib · Seaborn · Jupyter Notebook · Ubuntu 22.04
+Python 3.11 · pandas · NumPy · scikit-learn · XGBoost · NLTK · Matplotlib · Seaborn · Jupyter Notebook · pytest · GitHub Actions
 
 ## Competências aplicadas
 
@@ -73,21 +111,31 @@ Python 3.11 · pandas · NumPy · scikit-learn · XGBoost · NLTK · Matplotlib 
 - **Machine Learning:** classificação supervisionada, comparação de modelos, validação cruzada e ajuste de hiperparâmetros
 - **Processamento de texto:** TF-IDF, tokenização e stemming aplicados a tráfego HTTP
 - **Avaliação de modelos:** escolha de métricas adequadas a um problema de segurança (recall vs. precisão, AUC-ROC, matriz de confusão)
+- **Qualidade de software:** código modular, testes automatizados e integração contínua
 
 ## Sobre este repositório
 
-Esta é a documentação técnica do TCC. Os números acima são os registrados no trabalho original. O código-fonte do experimento não faz parte desta publicação, e o dataset deve ser obtido na fonte oficial, respeitando suas condições de uso. Veja o [Escopo](docs/ESCOPO.md).
-
-**Próximo passo:** publicar uma reimplementação reprodutível do pipeline em Jupyter Notebook.
+As métricas das seções *Em resumo* e *Resultados* são as registradas no TCC. O código original do experimento não foi publicado; o código deste repositório é a reimplementação descrita acima. O dataset não é versionado e deve ser obtido na fonte, respeitando suas condições de uso. Veja o [Escopo](docs/ESCOPO.md).
 
 ## Estrutura
 
 ```text
-README.md
-docs/
-  METODOLOGIA.md   # Dados, pré-processamento, modelagem e ambiente
-  RESULTADOS.md    # Métricas por modelo, interpretação e ressalvas
-  ESCOPO.md        # O que esta publicação inclui
+├── notebooks/
+│   └── 01_pipeline_deteccao_ataques.ipynb   # Reimplementação do pipeline
+├── src/
+│   ├── features.py    # Decodificação, texto da requisição e atributos manuais
+│   └── data.py        # Carga, validação do esquema e remoção de duplicatas
+├── tests/
+│   └── test_features.py                     # 27 testes (pytest)
+├── data/README.md     # Como obter o dataset
+├── results/           # Métricas geradas pelo notebook (CSV)
+├── figures/           # Gráficos gerados pelo notebook
+├── docs/
+│   ├── METODOLOGIA.md # Metodologia do TCC
+│   ├── RESULTADOS.md  # Resultados do TCC, interpretação e ressalvas
+│   └── ESCOPO.md      # O que esta publicação inclui
+├── requirements.txt
+└── .github/workflows/tests.yml              # CI
 ```
 
 ## Autoria
